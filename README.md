@@ -122,6 +122,13 @@ code" still working; the database refuses new online RSVPs (migration 0009). Das
 walk-ins are unchanged. To reopen: set `rsvp_is_open` to `select true` (SQL in 0009) and
 `REGISTRATION_OPEN: true` in `js/config.js`, then bump the `?v=` stamp.
 
+## VIP registration after closing (2026-12-06)
+
+Public registration is closed, so VIP bosses are entered by the committee: sign in, then use the
+**Add VIP** tab (direct link `https://www.obramismoph.com/jll_emm2026/admin#vip`). It inserts an RSVP
+row as VIP Guest through the committee insert policy (no migration); the database webhook emails the
+QR code like a normal RSVP. Email is required, contact and employee number are optional.
+
 ## Employee number
 
 Optional field under the name row on the RSVP form (2026-11-11, migration `0006_employee_number.sql`,

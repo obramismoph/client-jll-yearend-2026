@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261127a">
+<link rel="stylesheet" href="css/style.css?v=20261206a">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 </head>
@@ -55,6 +55,7 @@
     <button class="tab" data-tab="guests" type="button">Guest list</button>
     <button class="tab" data-tab="scan" type="button">Scanner</button>
     <button class="tab" data-tab="walkin" type="button">Add walk-in</button>
+    <button class="tab" data-tab="vip" type="button">Add VIP</button>
   </div>
 
   <!-- dashboard -->
@@ -110,6 +111,25 @@
         </form>
         <div id="manualMatches"></div>
       </div>
+    </div>
+  </section>
+
+  <!-- VIP registration (registration is closed to the public) -->
+  <section class="panel" id="tab-vip">
+    <div class="card" style="max-width:560px">
+      <h2>Register a VIP guest</h2>
+      <p class="lead">Public registration is closed. Enter a VIP boss here: they are added as <b>VIP Guest</b> and their QR code is emailed to them like a normal RSVP.</p>
+      <div id="vipBanner" class="banner ok"></div>
+      <form id="vipForm" novalidate>
+        <div class="row two">
+          <div class="field"><label for="vLast">Last name</label><input id="vLast" maxlength="80" required></div>
+          <div class="field"><label for="vFirst">First name</label><input id="vFirst" maxlength="80" required></div>
+        </div>
+        <div class="field"><label for="vEmp">Employee number (optional)</label><input id="vEmp" maxlength="20"></div>
+        <div class="field"><label for="vEmail">Email address</label><input id="vEmail" type="email" maxlength="120" required><div class="hint">The QR code and party details are sent here.</div></div>
+        <div class="field"><label for="vContact">Contact number (optional)</label><input id="vContact" type="tel" maxlength="20"></div>
+        <button class="btn" type="submit" id="vipBtn">Register VIP</button>
+      </form>
     </div>
   </section>
 
@@ -171,8 +191,8 @@
   </div>
 </div>
 
-<script src="js/config.js?v=20261127a"></script>
-<script src="js/admin.js?v=20261127a"></script>
-<script src="js/scanner.js?v=20261127a"></script>
+<script src="js/config.js?v=20261206a"></script>
+<script src="js/admin.js?v=20261206a"></script>
+<script src="js/scanner.js?v=20261206a"></script>
 </body>
 </html>

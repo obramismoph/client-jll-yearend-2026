@@ -250,6 +250,25 @@
     banner('walkBanner', fullName(data) + ' added and checked in under ' + data.business_line + '.', 'ok');
   });
 
+  /* ---------- register a VIP (committee inserts an RSVP row; the database webhook emails the QR) ---------- */
+  $('vipForm').addEventListener('submit', async (e) => {
+    e.preventDefault(); banner('vipBanner', '');
+    const email = $('vEmail').value.trim().toLowerCase(), last = $('vLast').value.trim().replace(/\s+/g, ' '), first = $('vFirst').value.trim().replace(/\s+/g, ' ');
+    if(!last || !first){ banner('vipBanner', 'Last name and first name are required.', 'bad'); return; }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ banner('vipBanner', 'Enter a valid email address: the QR code is sent there.', 'bad'); return; }
+    $('vipBtn').disabled = true;
+    let data = null, error = null;
+    for(let i = 0; i < 3; i++){   // new code if the random id collides
+      ({ data, error } = await sb.from('rsvps').insert({ id: C.ID_PREFIX + '-' + Math.floor(100000 + Math.random() * 900000), last_name: last, first_name: first,
+        business_line: 'VIP Guest', email, contact: $('vContact').value.trim() || null, employee_no: $('vEmp').value.trim() || null, walk_in: false }).select().single());
+      if(!(error && error.code === '23505' && /rsvps_pkey/.test(error.message || ''))) break;
+    }
+    $('vipBtn').disabled = false;
+    if(error){ banner('vipBanner', error.code === '23505' ? email + ' is already registered. Find the guest in the Guest list and use Resend.' : 'Could not add: ' + error.message, 'bad'); return; }
+    rows.unshift(data); renderDash(); renderGuests(); $('vipForm').reset();
+    banner('vipBanner', fullName(data) + ' registered as VIP Guest (' + data.id + '). The QR code is being emailed to ' + email + '.', 'ok');
+  });
+
   $('exportBtn').addEventListener('click', () => {
     const head = ['Code','Last name','Employee no.','First name','Business line','Email','Contact','Type','Checked in','Checked in at (Manila)','Checked in by','RSVP at (Manila)'];
     const fmt = (ts) => ts ? new Date(ts).toLocaleString('en-PH', { timeZone: 'Asia/Manila' }) : '';
@@ -268,6 +287,8 @@
     document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + t.dataset.tab));
     if(t.dataset.tab !== 'scan' && window.JLLScanner) window.JLLScanner.stop();
   }));
+
+  if(location.hash === '#vip') document.querySelector('.tab[data-tab="vip"]').click();  // deep link: .../admin#vip
 
   window.JLLAdmin = { find, search, checkIn, fullName, fmtTime, esc, reload: load };
 })();
