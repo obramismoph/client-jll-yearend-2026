@@ -65,7 +65,7 @@
     $('loginView').style.display = 'none';
     $('appView').style.display = 'block';
     C.BUSINESS_LINES.forEach(bl => {
-      ['filterLine','wLine','eLine'].forEach(id => { const o = document.createElement('option'); o.value = bl; o.textContent = bl; $(id).appendChild(o); });
+      ['filterLine','wLine','eLine','vLine'].forEach(id => { const o = document.createElement('option'); o.value = bl; o.textContent = bl; $(id).appendChild(o); });
     });
     checkAdmin().then(load);
     timer = setInterval(load, 30000);
@@ -250,23 +250,24 @@
     banner('walkBanner', fullName(data) + ' added and checked in under ' + data.business_line + '.', 'ok');
   });
 
-  /* ---------- register a VIP (committee inserts an RSVP row; the database webhook emails the QR) ---------- */
-  $('vipForm').addEventListener('submit', async (e) => {
-    e.preventDefault(); banner('vipBanner', '');
+  /* ---------- special RSVP entry (committee inserts an RSVP row; the database webhook emails the QR) ---------- */
+  $('spForm').addEventListener('submit', async (e) => {
+    e.preventDefault(); banner('spBanner', '');
     const email = $('vEmail').value.trim().toLowerCase(), last = $('vLast').value.trim().replace(/\s+/g, ' '), first = $('vFirst').value.trim().replace(/\s+/g, ' ');
-    if(!last || !first){ banner('vipBanner', 'Last name and first name are required.', 'bad'); return; }
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ banner('vipBanner', 'Enter a valid email address: the QR code is sent there.', 'bad'); return; }
-    $('vipBtn').disabled = true;
+    if(!last || !first){ banner('spBanner', 'Last name and first name are required.', 'bad'); return; }
+    if(!$('vLine').value){ banner('spBanner', 'Choose the business line.', 'bad'); return; }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ banner('spBanner', 'Enter a valid email address: the QR code is sent there.', 'bad'); return; }
+    $('spBtn').disabled = true;
     let data = null, error = null;
     for(let i = 0; i < 3; i++){   // new code if the random id collides
       ({ data, error } = await sb.from('rsvps').insert({ id: C.ID_PREFIX + '-' + Math.floor(100000 + Math.random() * 900000), last_name: last, first_name: first,
-        business_line: 'VIP Guest', email, contact: $('vContact').value.trim() || null, employee_no: $('vEmp').value.trim() || null, walk_in: false }).select().single());
+        business_line: $('vLine').value, email, contact: $('vContact').value.trim() || null, employee_no: $('vEmp').value.trim() || null, walk_in: false }).select().single());
       if(!(error && error.code === '23505' && /rsvps_pkey/.test(error.message || ''))) break;
     }
-    $('vipBtn').disabled = false;
-    if(error){ banner('vipBanner', error.code === '23505' ? email + ' is already registered. Find the guest in the Guest list and use Resend.' : 'Could not add: ' + error.message, 'bad'); return; }
-    rows.unshift(data); renderDash(); renderGuests(); $('vipForm').reset();
-    banner('vipBanner', fullName(data) + ' registered as VIP Guest (' + data.id + '). The QR code is being emailed to ' + email + '.', 'ok');
+    $('spBtn').disabled = false;
+    if(error){ banner('spBanner', error.code === '23505' ? email + ' is already registered. Find the guest in the Guest list and use Resend.' : 'Could not add: ' + error.message, 'bad'); return; }
+    rows.unshift(data); renderDash(); renderGuests(); $('spForm').reset();
+    banner('spBanner', fullName(data) + ' added under ' + data.business_line + ' (' + data.id + '). The QR code is being emailed to ' + email + '.', 'ok');
   });
 
   $('exportBtn').addEventListener('click', () => {
@@ -288,7 +289,7 @@
     if(t.dataset.tab !== 'scan' && window.JLLScanner) window.JLLScanner.stop();
   }));
 
-  if(location.hash === '#vip') document.querySelector('.tab[data-tab="vip"]').click();  // deep link: .../admin#vip
+  if(/^#(special|vip)$/.test(location.hash)) document.querySelector('.tab[data-tab="special"]').click();  // deep link: .../admin#special (#vip kept)
 
   window.JLLAdmin = { find, search, checkIn, fullName, fmtTime, esc, reload: load };
 })();

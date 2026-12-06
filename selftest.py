@@ -126,7 +126,7 @@ m9 = read("supabase/migrations/0009_close_registration.sql")
 check("0009 closes registration after the duplicate check", "select false" in m9 and m9.index("'duplicate', true") < m9.index("if not public.rsvp_is_open()") < m9.index("insert into public.rsvps"))
 check("page is closed: flag off, notice present, submit guarded, QR finder kept", "REGISTRATION_OPEN: false" in read("js/config.js") and 'id="closedView"' in read("index.html") and "if(!isOpen) return;" in read("js/rsvp.js") and 'id="findLink"' in read("index.html"))
 
-check("dashboard has an Add VIP tab: inserts a VIP Guest RSVP and opens from #vip", 'data-tab="vip"' in read("admin.html") and 'id="vipForm"' in read("admin.html") and "business_line: 'VIP Guest'" in admin_js and "location.hash === '#vip'" in admin_js)
+check("dashboard has a Special RSVP entry tab with a business line select, opens from #special", 'data-tab="special"' in read("admin.html") and 'id="spForm"' in read("admin.html") and 'id="vLine"' in read("admin.html") and "business_line: $('vLine').value" in admin_js and "(special|vip)" in admin_js)
 
 # 9. size limits (TOOL_STANDARD rule 3), soft at 450 lines
 for rel in TEXT_FILES:
