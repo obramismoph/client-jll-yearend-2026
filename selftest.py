@@ -130,6 +130,8 @@ check("dashboard has a Special RSVP entry tab with a business line select, opens
 
 check("Workplace Management account: column, list with Others, dropdown on special entry, edit and walk-in, saved and exported", "add column if not exists account text" in read("supabase/migrations/0010_wm_account.sql") and "'Visa',\n    'Others'" in cfg and all('id="%sAcct"' % p in read("admin.html") for p in "evw") and all("account: acctOf('%s')" % p in admin_js for p in "evw") and "'Business line','Account'" in admin_js)
 
+check("sign-in setup runs once", "if(me) return;" in admin_js)
+
 # 9. size limits (TOOL_STANDARD rule 3), soft at 450 lines
 for rel in TEXT_FILES:
     n = read(rel).count("\n") + 1

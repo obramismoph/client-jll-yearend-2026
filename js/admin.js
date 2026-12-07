@@ -67,6 +67,7 @@
   }
 
   function enter(user){
+    if(me) return;   // getSession and onAuthStateChange both call this: filling twice duplicated the dropdowns
     me = user;
     $('whoEmail').textContent = user.email;
     $('loginView').style.display = 'none';
