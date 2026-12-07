@@ -14,7 +14,7 @@ FORM_LINES = [  # the client's Google Form dropdown, 2026-11-09
 ]
 TEXT_FILES = ["index.html", "admin.html", "css/style.css", "js/config.js", "js/rsvp.js",
               "js/admin.js", "js/scanner.js", "supabase/migrations/0001_init.sql",
-              "supabase/migrations/0002_email_status.sql", "supabase/migrations/0003_service_role_grant.sql", "supabase/migrations/0004_delete_guest.sql", "supabase/migrations/0005_table_assignment.sql", "supabase/migrations/0006_employee_number.sql", "supabase/migrations/0007_employee_required.sql", "supabase/migrations/0009_close_registration.sql",
+              "supabase/migrations/0002_email_status.sql", "supabase/migrations/0003_service_role_grant.sql", "supabase/migrations/0004_delete_guest.sql", "supabase/migrations/0005_table_assignment.sql", "supabase/migrations/0006_employee_number.sql", "supabase/migrations/0007_employee_required.sql", "supabase/migrations/0009_close_registration.sql", "supabase/migrations/0010_wm_account.sql",
               "supabase/functions/send-confirmation/index.ts", "README.md"]
 checks = []
 
@@ -127,6 +127,8 @@ check("0009 closes registration after the duplicate check", "select false" in m9
 check("page is closed: flag off, notice present, submit guarded, QR finder kept", "REGISTRATION_OPEN: false" in read("js/config.js") and 'id="closedView"' in read("index.html") and "if(!isOpen) return;" in read("js/rsvp.js") and 'id="findLink"' in read("index.html"))
 
 check("dashboard has a Special RSVP entry tab with a business line select, opens from #special", 'data-tab="special"' in read("admin.html") and 'id="spForm"' in read("admin.html") and 'id="vLine"' in read("admin.html") and "business_line: $('vLine').value" in admin_js and "(special|vip)" in admin_js)
+
+check("Workplace Management account: column, list with Others, dropdown on special entry, edit and walk-in, saved and exported", "add column if not exists account text" in read("supabase/migrations/0010_wm_account.sql") and "'Visa',\n    'Others'" in cfg and all('id="%sAcct"' % p in read("admin.html") for p in "evw") and all("account: acctOf('%s')" % p in admin_js for p in "evw") and "'Business line','Account'" in admin_js)
 
 # 9. size limits (TOOL_STANDARD rule 3), soft at 450 lines
 for rel in TEXT_FILES:

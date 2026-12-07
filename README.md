@@ -130,6 +130,13 @@ sign in, open the **Special RSVP entry** tab (direct link `https://www.obramismo
 employee number are optional. It inserts an RSVP row through the committee insert policy (no migration)
 and the database webhook emails the QR code like a normal RSVP.
 
+## Workplace Management account (2026-12-07)
+
+When the business line is Workplace Management, the dashboard asks for the client account (list in
+`js/config.js`, `WM_ACCOUNTS`, ending with Others): required on Special RSVP entry, optional on Edit and
+walk-in. Column `rsvps.account` (migration 0010); shown under the business line, searchable, in the CSV.
+The closed public form does not ask it; add it there (and to `rsvp_register`) if registration reopens.
+
 ## Employee number
 
 Optional field under the name row on the RSVP form (2026-11-11, migration `0006_employee_number.sql`,

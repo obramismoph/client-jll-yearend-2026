@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261206b">
+<link rel="stylesheet" href="css/style.css?v=20261207a">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 </head>
@@ -126,6 +126,7 @@
           <div class="field"><label for="vFirst">First name</label><input id="vFirst" maxlength="80" required></div>
         </div>
         <div class="field"><label for="vLine">Business line</label><select id="vLine" required><option value="">Choose</option></select></div>
+        <div class="field" id="vAcctWrap" style="display:none"><label for="vAcct">Workplace Management account</label><select id="vAcct"><option value="">Choose</option></select></div>
         <div class="field"><label for="vEmp">Employee number (optional)</label><input id="vEmp" maxlength="20"></div>
         <div class="field"><label for="vEmail">Email address</label><input id="vEmail" type="email" maxlength="120" required><div class="hint">The QR code and party details are sent here.</div></div>
         <div class="field"><label for="vContact">Contact number (optional)</label><input id="vContact" type="tel" maxlength="20"></div>
@@ -147,6 +148,7 @@
         </div>
         <div class="field"><label for="wEmp">Employee number (optional)</label><input id="wEmp" maxlength="20"></div>
         <div class="field"><label for="wLine">Business line</label><select id="wLine" required><option value="">Choose</option></select></div>
+        <div class="field" id="wAcctWrap" style="display:none"><label for="wAcct">Workplace Management account (optional)</label><select id="wAcct"><option value="">Choose</option></select></div>
         <div class="row two">
           <div class="field"><label for="wEmail">Email (optional)</label><input id="wEmail" type="email"></div>
           <div class="field"><label for="wContact">Contact (optional)</label><input id="wContact" type="tel"></div>
@@ -170,6 +172,7 @@
       </div>
       <div class="field"><label for="eEmp">Employee number</label><input id="eEmp" maxlength="20"></div>
       <div class="field"><label for="eLine">Business line</label><select id="eLine" required></select></div>
+      <div class="field" id="eAcctWrap" style="display:none"><label for="eAcct">Workplace Management account (optional)</label><select id="eAcct"><option value="">Choose</option></select></div>
       <div class="field"><label for="eContact">Contact number</label><input id="eContact" type="tel" maxlength="20"></div>
       <p class="small">The email address cannot be changed here (the QR code and confirmation are tied to it).</p>
       <div class="actions">
@@ -192,8 +195,8 @@
   </div>
 </div>
 
-<script src="js/config.js?v=20261206b"></script>
-<script src="js/admin.js?v=20261206b"></script>
-<script src="js/scanner.js?v=20261206b"></script>
+<script src="js/config.js?v=20261207a"></script>
+<script src="js/admin.js?v=20261207a"></script>
+<script src="js/scanner.js?v=20261207a"></script>
 </body>
 </html>

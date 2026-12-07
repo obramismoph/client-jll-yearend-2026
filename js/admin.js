@@ -17,6 +17,13 @@
   function banner(id, msg, kind){ const el = $(id); el.textContent = msg || ''; el.className = 'banner ' + (kind || 'bad') + (msg ? ' show' : ''); }
   function fmtTime(ts){ if(!ts) return ''; return new Date(ts).toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Manila' }); }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  const WM = 'Workplace Management';
+  function acctSync(p){ $(p + 'AcctWrap').style.display = $(p + 'Line').value === WM ? '' : 'none'; }
+  function acctOf(p){ return $(p + 'Line').value === WM ? $(p + 'Acct').value || null : null; }
+  ['e','v','w'].forEach(p => {
+    C.WM_ACCOUNTS.forEach(a => { const o = document.createElement('option'); o.value = a; o.textContent = a; $(p + 'Acct').appendChild(o); });
+    $(p + 'Line').addEventListener('change', () => acctSync(p));
+  });
   function fullName(r){ return r.first_name + ' ' + r.last_name; }
 
   if(!sb){ banner('loginBanner', 'The dashboard is not connected to a database yet (js/config.js).'); $('loginBtn').disabled = true; }
@@ -120,11 +127,11 @@
       if(fs === 'in' && !(r.checked_in && !r.walk_in)) return false;
       if(fs === 'out' && (r.checked_in || r.walk_in)) return false;
       if(fs === 'walk' && !r.walk_in) return false;
-      if(q && (fullName(r) + ' ' + (r.email || '') + ' ' + r.id + ' ' + (r.contact || '') + ' ' + (r.employee_no || '')).toLowerCase().indexOf(q) < 0) return false;
+      if(q && (fullName(r) + ' ' + (r.email || '') + ' ' + r.id + ' ' + (r.contact || '') + ' ' + (r.employee_no || '') + ' ' + (r.account || '')).toLowerCase().indexOf(q) < 0) return false;
       return true;
     });
     const tb = $('guestTable').querySelector('tbody');
-    tb.innerHTML = list.map(r => '<tr><td class="small">' + esc(r.id) + '</td><td><b>' + esc(fullName(r)) + '</b></td><td class="small">' + esc(r.employee_no) + '</td><td>' + esc(r.business_line) + '</td>'
+    tb.innerHTML = list.map(r => '<tr><td class="small">' + esc(r.id) + '</td><td><b>' + esc(fullName(r)) + '</b></td><td class="small">' + esc(r.employee_no) + '</td><td>' + esc(r.business_line) + (r.account ? '<br><span class="small">' + esc(r.account) + '</span>' : '') + '</td>'
       + '<td class="small">' + esc(r.email) + emailMark(r) + '</td><td class="small">' + esc(r.contact) + '</td><td>' + statusPill(r) + '</td>'
       + '<td>' + (r.checked_in ? '<button class="btn sm ghost" data-undo="' + esc(r.id) + '">Undo</button>' : '<button class="btn sm" data-in="' + esc(r.id) + '">Check in</button>')
       + ' <button class="btn sm ghost" data-edit="' + esc(r.id) + '" title="Correct the details of this guest">Edit</button>'
@@ -162,7 +169,7 @@
     $('eContact').value = r.contact || '';
     const sel = $('eLine');
     if(![...sel.options].some(o => o.value === r.business_line)){ const o = document.createElement('option'); o.value = r.business_line; o.textContent = r.business_line; sel.appendChild(o); }
-    sel.value = r.business_line;
+    sel.value = r.business_line; $('eAcct').value = r.account || ''; acctSync('e');
     $('editModal').hidden = false; $('eLine').focus();
   }
   function closeEdit(){ $('editModal').hidden = true; editId = null; }
@@ -172,7 +179,7 @@
   $('editForm').addEventListener('submit', async (e) => {
     e.preventDefault(); if(!editId) return;
     const patch = { last_name: $('eLast').value.trim().replace(/\s+/g, ' '), first_name: $('eFirst').value.trim().replace(/\s+/g, ' '),
-      employee_no: $('eEmp').value.trim() || null, business_line: $('eLine').value, contact: $('eContact').value.trim() || null };
+      employee_no: $('eEmp').value.trim() || null, business_line: $('eLine').value, account: acctOf('e'), contact: $('eContact').value.trim() || null };
     if(!patch.last_name || !patch.first_name || !patch.business_line){ banner('editBanner', 'Name and business line are required.'); return; }
     $('editSave').disabled = true;
     const { data, error } = await sb.from('rsvps').update(patch).eq('id', editId).select().single();
@@ -238,7 +245,7 @@
   $('walkForm').addEventListener('submit', async (e) => {
     e.preventDefault(); banner('walkBanner', '');
     const rec = { id: C.ID_PREFIX + '-W' + Math.floor(10000 + Math.random() * 90000), last_name: $('wLast').value.trim(), first_name: $('wFirst').value.trim(), employee_no: $('wEmp').value.trim() || null,
-      business_line: $('wLine').value, email: $('wEmail').value.trim().toLowerCase() || null, contact: $('wContact').value.trim() || null,
+      business_line: $('wLine').value, account: acctOf('w'), email: $('wEmail').value.trim().toLowerCase() || null, contact: $('wContact').value.trim() || null,
       walk_in: true, checked_in: true, checked_in_at: new Date().toISOString(), checked_in_by: me.email };
     if(!rec.last_name || !rec.first_name || !rec.business_line){ banner('walkBanner', 'Name and business line are required.', 'bad'); return; }
     $('walkBtn').disabled = true;
@@ -246,7 +253,7 @@
     $('walkBtn').disabled = false;
     if(error){ banner('walkBanner', 'Could not add: ' + error.message, 'bad'); return; }
     rows.unshift(data); renderDash(); renderGuests();
-    $('walkForm').reset();
+    $('walkForm').reset(); acctSync('w');
     banner('walkBanner', fullName(data) + ' added and checked in under ' + data.business_line + '.', 'ok');
   });
 
@@ -256,24 +263,25 @@
     const email = $('vEmail').value.trim().toLowerCase(), last = $('vLast').value.trim().replace(/\s+/g, ' '), first = $('vFirst').value.trim().replace(/\s+/g, ' ');
     if(!last || !first){ banner('spBanner', 'Last name and first name are required.', 'bad'); return; }
     if(!$('vLine').value){ banner('spBanner', 'Choose the business line.', 'bad'); return; }
+    if($('vLine').value === WM && !$('vAcct').value){ banner('spBanner', 'Choose the Workplace Management account.', 'bad'); return; }
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ banner('spBanner', 'Enter a valid email address: the QR code is sent there.', 'bad'); return; }
     $('spBtn').disabled = true;
     let data = null, error = null;
     for(let i = 0; i < 3; i++){   // new code if the random id collides
       ({ data, error } = await sb.from('rsvps').insert({ id: C.ID_PREFIX + '-' + Math.floor(100000 + Math.random() * 900000), last_name: last, first_name: first,
-        business_line: $('vLine').value, email, contact: $('vContact').value.trim() || null, employee_no: $('vEmp').value.trim() || null, walk_in: false }).select().single());
+        business_line: $('vLine').value, account: acctOf('v'), email, contact: $('vContact').value.trim() || null, employee_no: $('vEmp').value.trim() || null, walk_in: false }).select().single());
       if(!(error && error.code === '23505' && /rsvps_pkey/.test(error.message || ''))) break;
     }
     $('spBtn').disabled = false;
     if(error){ banner('spBanner', error.code === '23505' ? email + ' is already registered. Find the guest in the Guest list and use Resend.' : 'Could not add: ' + error.message, 'bad'); return; }
-    rows.unshift(data); renderDash(); renderGuests(); $('spForm').reset();
+    rows.unshift(data); renderDash(); renderGuests(); $('spForm').reset(); acctSync('v');
     banner('spBanner', fullName(data) + ' added under ' + data.business_line + ' (' + data.id + '). The QR code is being emailed to ' + email + '.', 'ok');
   });
 
   $('exportBtn').addEventListener('click', () => {
-    const head = ['Code','Last name','Employee no.','First name','Business line','Email','Contact','Type','Checked in','Checked in at (Manila)','Checked in by','RSVP at (Manila)'];
+    const head = ['Code','Last name','Employee no.','First name','Business line','Account','Email','Contact','Type','Checked in','Checked in at (Manila)','Checked in by','RSVP at (Manila)'];
     const fmt = (ts) => ts ? new Date(ts).toLocaleString('en-PH', { timeZone: 'Asia/Manila' }) : '';
-    const csv = [head].concat(rows.map(r => [r.id, r.last_name, r.employee_no || '', r.first_name, r.business_line, r.email || '', r.contact || '', r.walk_in ? 'Walk-in' : 'RSVP',
+    const csv = [head].concat(rows.map(r => [r.id, r.last_name, r.employee_no || '', r.first_name, r.business_line, r.account || '', r.email || '', r.contact || '', r.walk_in ? 'Walk-in' : 'RSVP',
       r.checked_in ? 'Yes' : 'No', fmt(r.checked_in_at), r.checked_in_by || '', fmt(r.created_at)]))
       .map(a => a.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
     const a = document.createElement('a');
